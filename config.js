@@ -42,9 +42,9 @@ window.CAPSULE = {
   // Direct Telegram setup (no Cloudflare Worker / backend).
   // IMPORTANT: These values are visible to anyone who views your website source.
   // Revoke any token you have already shared, then paste a fresh token here.
-  telegramBotToken: "PASTE_NEW_BOT_TOKEN_HERE",
+  telegramBotToken: "9092108352:ΑΑEKy83xVoXOLfBvqotMzZrxif6Ak 2T81_0",
   // Numeric Chat ID from @userinfobot (for your personal chat) or your target group.
-  telegramChatId: "PASTE_CHAT_ID_HERE",
+  telegramChatId: "@vidhu31_bot",
 
   // Photos shown in a gallery under the letter.
   // Put the photo files in the SAME FOLDER as index.html / main.html / config.js,
