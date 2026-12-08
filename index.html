@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Moon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #060912;
+    --dust: #e6e2d6;
+    --haze: #8fa3c7;
+    --gold: #e0b04f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body {
+    height: 100%;
+    background: var(--ink);
+    color: var(--dust);
+    font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    overflow: hidden;
+  }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+
+  #caption {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding: 64px 24px max(28px, env(safe-area-inset-bottom));
+    text-align: center;
+    font-size: clamp(1.15rem, 2.6vw, 1.6rem);
+    font-style: italic;
+    letter-spacing: .02em;
+    color: #cfdaf3;
+    /* soft dark fade + shadow keeps the text readable over the bright moon surface */
+    background: linear-gradient(to top, rgba(6, 9, 18, .82) 0%, rgba(6, 9, 18, .55) 55%, rgba(6, 9, 18, 0) 100%);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 14px rgba(0, 0, 0, .8);
+    pointer-events: none;
+    transition: opacity .7s ease;
+  }
+  #caption.hide { opacity: 0; }
+
+  #loading {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    background: var(--ink); font-size: 1.4rem; font-style: italic; color: var(--haze);
+    transition: opacity .8s ease; z-index: 5;
+  }
+  #loading.done { opacity: 0; pointer-events: none; }
+
+  /* ============================================================
+     Star gathering → the password appears as glowing text on the moon.
+     No box, no keypad: just light on the surface.
+     ============================================================ */
+  #magic { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+  #veil {
+    position: fixed; inset: 0; pointer-events: none; z-index: 3;
+    background: radial-gradient(ellipse 70% 40% at 50% 56%, rgba(6, 9, 18, .55), rgba(6, 9, 18, 0) 72%);
+    opacity: 0; transition: opacity 1.6s ease;
+  }
+  #veil.show { opacity: 1; }
+
+  #moonUI {
+    position: fixed; left: 0; right: 0; top: 36%; z-index: 4;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 0 16px; text-align: center; pointer-events: none;
+  }
+  #moonUI h2, #moonUI .sub { opacity: 0; transform: translateY(8px); transition: opacity 1.2s ease, transform 1.2s ease; }
+  #moonUI.show h2, #moonUI.show .sub { opacity: 1; transform: none; }
+  #moonUI.show .sub { transition-delay: .3s; }
+  #moonUI h2 {
+    font-weight: 600; font-size: clamp(1.6rem, 4.6vw, 2.2rem); line-height: 1.1; color: #f3eee0;
+    text-shadow: 0 -1px 0 rgba(255, 255, 255, .25), 0 2px 3px rgba(0, 0, 0, .75), 0 0 18px rgba(0, 0, 0, .7);
+  }
+  #moonUI .sub {
+    margin-top: 4px; max-width: 30ch; font-size: clamp(1.05rem, 3vw, 1.25rem); font-style: italic; color: #e4e9f6;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 14px rgba(0, 0, 0, .8);
+  }
+
+  /* the password: plain glowing text. Its digits are always laid out (invisible) so the stars know where to fly. */
+  #pw {
+    display: flex; justify-content: center; gap: .2em; margin-top: clamp(6px, 1.6vh, 14px);
+    font-size: clamp(2.6rem, 13vw, 4.4rem); font-weight: 600; line-height: 1.15; color: #ffe6a8;
+    text-shadow: 0 0 16px rgba(255, 214, 120, .75), 0 0 40px rgba(255, 190, 90, .45), 0 2px 3px rgba(0, 0, 0, .8);
+  }
+  #pw span { display: inline-block; opacity: 0; }
+  #moonUI.pw-on #pw span {
+    animation: digitIn 1.2s cubic-bezier(.2, .7, .2, 1) both, pwGlow 3.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * .22s), calc(1.6s + var(--i) * .22s);
+  }
+  @keyframes digitIn {
+    from { opacity: 0; transform: translateY(14px) scale(1.5); filter: blur(12px); }
+    to { opacity: 1; transform: none; filter: blur(0); }
+  }
+  @keyframes pwGlow {
+    0%, 100% { text-shadow: 0 0 16px rgba(255, 214, 120, .7), 0 0 38px rgba(255, 190, 90, .4), 0 2px 3px rgba(0, 0, 0, .8); }
+    50% { text-shadow: 0 0 22px rgba(255, 224, 140, .95), 0 0 54px rgba(255, 196, 100, .6), 0 2px 3px rgba(0, 0, 0, .8); }
+  }
+
+  #go {
+    display: inline-flex; align-items: center; gap: 10px; text-decoration: none; cursor: pointer;
+    margin-top: clamp(16px, 3.4vh, 28px);
+    font: inherit; font-size: clamp(1.25rem, 3.4vw, 1.5rem); font-weight: 600; color: #1a1405;
+    padding: 11px 28px; border-radius: 999px; background: var(--gold); border: 1px solid #f0c46a;
+    box-shadow: 0 0 0 0 rgba(224, 176, 79, 0), 0 0 22px rgba(224, 176, 79, .35);
+    opacity: 0; visibility: hidden; transform: translateY(12px);
+    transition: opacity .9s ease, transform .9s ease, visibility 0s linear .9s;
+  }
+  #moonUI.done #go {
+    opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s;
+    animation: nextGlow 2.6s ease-in-out 1.2s infinite;
+  }
+  #moonUI.done #go .arrow { display: inline-block; animation: nudge 2.6s ease-in-out 1.2s infinite; }
+  #go:hover { background: #f0c46a; }
+  #go:focus-visible { outline: 2px solid var(--dust); outline-offset: 4px; }
+  @keyframes nextGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(224, 176, 79, 0), 0 0 22px rgba(224, 176, 79, .35); }
+    50% { box-shadow: 0 0 0 12px rgba(224, 176, 79, .08), 0 0 40px rgba(224, 176, 79, .6); }
+  }
+  @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+
+  @media (max-height: 520px) and (orientation: landscape) {
+    #moonUI { top: 33%; }
+    #moonUI h2 { font-size: 1.4rem; }
+    #moonUI .sub { max-width: none; font-size: 1rem; margin-top: 2px; }
+    #pw { font-size: 2.3rem; margin-top: 2px; }
+    #go { margin-top: 10px; padding: 8px 22px; font-size: 1.15rem; }
+  }
+
+  /* fade to black when leaving for the next page */
+  #leave { position: fixed; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; z-index: 8; transition: opacity .7s ease; }
+  #leave.show { opacity: 1; pointer-events: auto; }
+  #stage { transition: transform .8s ease; }
+  body.leaving #stage { transform: scale(1.05); }
+
+  @media (prefers-reduced-motion: reduce) {
+    #moonUI h2, #moonUI .sub, #go, #veil, #leave, #stage { transition-duration: .01s; }
+    #moonUI.pw-on #pw span { animation: none; opacity: 1; }
+    #moonUI.done #go, #moonUI.done #go .arrow { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stage" aria-label="A 3D moon. Touch it to explore."></canvas>
+<p id="caption" class="hide"></p>
+<div id="loading"><span id="loadText">Making the moon…</span></div>
+
+<canvas id="magic" aria-hidden="true"></canvas>
+<div id="veil"></div>
+
+<!-- Appears on the moon after the stars gather -->
+<div id="moonUI" aria-live="polite">
+  <h2 id="foundTitle"></h2>
+  <p class="sub" id="prompt"></p>
+  <output id="pw" aria-label="Password"></output>
+  <a id="go" href="#">Next Page <span class="arrow" aria-hidden="true">&rarr;</span></a>
+</div>
+<div id="leave"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ============================================================
+   SETTINGS — change these
+   ============================================================ */
+const CONFIG = {
+  // The password the stars reveal. Use the SAME PIN as "pin" in password.html.
+  password: "0906",
+
+  // The page the "Open the next page" button goes to
+  nextPage: "password.html",
+
+  // Where the astronaut stands, in degrees.
+  // lat: -90 (south pole) … 90 (north pole)
+  // lon: 0 = the face you see first, 180 = the far side
+  // (lon was 132; 120 puts him a little closer to the side you see first, so he is easier to find)
+  astronaut: { lat: -28, lon: 120 },
+
+  // Optional: a real moon photo-map (equirectangular, e.g. "moon.jpg").
+  // Leave "" to use the moon generated by this page.
+  moonTexture: "",
+
+  // --- Shown on the moon once the stars have gathered ---
+  foundTitle: "You found him.",
+  revealText: "The stars gathered to show you the password.",
+  nextLabel: "Next Page",
+
+  // --- Zoom feel (smaller number = gentler) ---
+  wheelZoom: 0.00018,  // mouse wheel / trackpad
+  pinchZoom: 0.18,     // two-finger pinch (1 = follows your fingers exactly)
+  zoomSmoothing: 2.5,  // higher = snappier, lower = floatier
+
+  // --- Phones & tablets (touch screens): the whole moon stays comfortably in view ---
+  // Distances are fractions of the "whole moon fits" distance. 1 = whole moon fits, smaller = closer.
+  touchStart: 0.92,    // where it settles after the first touch (a very slight zoom)
+  touchMin: 0.85,      // closest a pinch can go
+  touchMax: 1.1,       // farthest a pinch can go
+
+  // --- Astronaut glow (the soft light that helps people spot him) ---
+  glowStrength: 1,     // brightness; try 0.7 for subtler, 1.4 for stronger
+  glowSize: 0.05,      // size of the glow relative to the screen
+
+  introCaption: "Touch the moon.",
+  exploreCaption: "Drag to turn it. Scroll or pinch to zoom. Someone is standing up there.",
+
+  // Texture size for the generated moon. Bigger = sharper but slower to prepare.
+  textureWidth: 1536
+};
+/* ============================================================ */
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touchScreen = window.matchMedia('(pointer: coarse)').matches;
+const R = 5;                                   // moon radius in scene units
+const canvas = document.getElementById('stage');
+const captionEl = document.getElementById('caption');
+const loadingEl = document.getElementById('loading');
+const loadText = document.getElementById('loadText');
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.setClearColor(0x060912);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 1200);
+
+const sun = new THREE.DirectionalLight(0xfff3df, 2.2);
+sun.position.set(-9, 4, 7);
+scene.add(sun);
+scene.add(new THREE.AmbientLight(0x20283f, 1.0));
+
+const moonGroup = new THREE.Group();
+scene.add(moonGroup);
+
+/* ---------- stars ---------- */
+(function addStars() {
+  function layer(count, size, opacity) {
+    const pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+      const r = 400 + Math.random() * 300;
+      pos.set([r * s * Math.cos(t), r * u, r * s * Math.sin(t)], i * 3);
+      const k = 0.7 + Math.random() * 0.3, warm = Math.random();
+      col.set([k * (0.85 + 0.15 * warm), k * 0.92, k * (1 - 0.15 * warm)], i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({
+      size, sizeAttenuation: false, vertexColors: true, transparent: true, opacity, depthWrite: false
+    })));
+  }
+  layer(2600, 1.1, 0.75);
+  layer(260, 2.0, 0.95);
+})();
+
+/* ---------- soft halo behind the moon ---------- */
+const halo = (function () {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(128, 128, 60, 128, 128, 128);
+  g.addColorStop(0, 'rgba(170,190,235,0.55)');
+  g.addColorStop(0.5, 'rgba(120,145,205,0.12)');
+  g.addColorStop(1, 'rgba(100,120,190,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, transparent: true, opacity: 0.55, depthWrite: false
+  }));
+  s.scale.set(R * 2 * 1.75, R * 2 * 1.75, 1);
+  scene.add(s);
+  return s;
+})();
+
+/* ============================================================
+   Procedural moon surface
+   (maria, thousands of craters at 7 sizes, rims, ejecta, regolith)
+   ============================================================ */
+function hash(x, y, z, s) {
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1274126177) + Math.imul(s, 2147483629)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h = Math.imul(h ^ (h >>> 16), 2246822519);
+  h ^= h >>> 13;
+  return (h >>> 0) / 4294967296;
+}
+function vnoise(x, y, z) {
+  const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+  let fx = x - ix, fy = y - iy, fz = z - iz;
+  fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz);
+  const a = hash(ix, iy, iz, 1), b = hash(ix + 1, iy, iz, 1), c = hash(ix, iy + 1, iz, 1), d = hash(ix + 1, iy + 1, iz, 1);
+  const e = hash(ix, iy, iz + 1, 1), f = hash(ix + 1, iy, iz + 1, 1), g = hash(ix, iy + 1, iz + 1, 1), h = hash(ix + 1, iy + 1, iz + 1, 1);
+  const x1 = a + (b - a) * fx, x2 = c + (d - c) * fx, x3 = e + (f - e) * fx, x4 = g + (h - g) * fx;
+  const y1 = x1 + (x2 - x1) * fy, y2 = x3 + (x4 - x3) * fy;
+  return y1 + (y2 - y1) * fz;
+}
+function fbm(x, y, z, oct) {
+  let s = 0, a = 0.5, n = 0;
+  for (let i = 0; i < oct; i++) { s += a * vnoise(x, y, z); n += a; x *= 2.03; y *= 2.03; z *= 2.03; a *= 0.5; }
+  return s / n;
+}
+function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+
+function generateMoon(W, onProgress, onDone) {
+  const H = W >> 1;
+  const colorCv = document.createElement('canvas'); colorCv.width = W; colorCv.height = H;
+  const bumpCv = document.createElement('canvas'); bumpCv.width = W; bumpCv.height = H;
+  const cctx = colorCv.getContext('2d'), bctx = bumpCv.getContext('2d');
+  const cimg = cctx.createImageData(W, H), bimg = bctx.createImageData(W, H);
+  const cd = cimg.data, bd = bimg.data;
+
+  const F = [3, 6, 11, 20, 36, 64, 110];
+  const O = F.map((_, k) => [k * 17.3 + 0.5, k * 5.1 + 2.2, k * 11.7 + 7.9]);
+  let row = 0;
+
+  function chunk() {
+    const end = Math.min(H, row + 24);
+    for (; row < end; row++) {
+      const th = (row + 0.5) / H * Math.PI, sT = Math.sin(th), cT = Math.cos(th);
+      for (let col = 0; col < W; col++) {
+        const ph = (col + 0.5) / W * Math.PI * 2;
+        // same mapping as THREE.SphereGeometry
+        const px = -Math.cos(ph) * sT, py = cT, pz = Math.sin(ph) * sT;
+
+        // maria: dark basalt plains, mostly on the face we see first (+z)
+        const w = smooth(-0.3, 0.6, pz);
+        const m = fbm(px * 1.7 + 3.1, py * 1.7 + 7.7, pz * 1.7 + 1.3, 4);
+        const mare = smooth(0.53, 0.58, m + 0.2 * (w - 1));
+
+        let h = (fbm(px * 5 + 11, py * 5 + 2, pz * 5 + 9, 4) - 0.5) * 0.006 - 0.0015 * mare;
+        let bright = 0;
+        const cs = 1 - 0.7 * mare;       // lava-flooded craters are shallower
+
+        for (let k = 0; k < F.length; k++) {
+          const f = F[k], o = O[k];
+          const qx = px * f + o[0], qy = py * f + o[1], qz = pz * f + o[2];
+          const ix = Math.floor(qx), iy = Math.floor(qy), iz = Math.floor(qz);
+          for (let j = 0; j < 3; j++) {
+            const s = (k * 3 + j) * 8;
+            if (hash(ix, iy, iz, s) > 0.78) continue;
+            const cx = ix + 0.34 + 0.32 * hash(ix, iy, iz, s + 1);
+            const cy = iy + 0.34 + 0.32 * hash(ix, iy, iz, s + 2);
+            const cz = iz + 0.34 + 0.32 * hash(ix, iy, iz, s + 3);
+            const rad = 0.06 + 0.16 * Math.pow(hash(ix, iy, iz, s + 4), 1.5);
+            const dx = qx - cx, dy = qy - cy, dz = qz - cz;
+            const d2 = dx * dx + dy * dy + dz * dz, lim = 1.4 * rad;
+            if (d2 > lim * lim) continue;
+            const d = Math.sqrt(d2) / rad, rr = rad / f;
+            if (d < 1) {
+              h -= (1 - d * d) * 0.22 * rr * cs;                         // bowl
+              if (k < 3) h += 0.05 * rr * Math.exp(-(d * d) / 0.02) * cs; // central peak
+            }
+            const rim = Math.exp(-Math.pow((d - 1.03) / 0.17, 2));
+            h += 0.10 * rr * rim * cs;                                   // raised rim
+            bright += 0.07 * rim;
+            if (hash(ix, iy, iz, s + 5) > 0.85) bright += 0.10 * Math.max(0, 1.4 - d); // fresh, bright ejecta
+          }
+        }
+        bright *= (1 - 0.5 * mare);
+
+        const aHigh = 0.62 + (fbm(px * 9 + 5, py * 9 + 1, pz * 9 + 8, 3) - 0.5) * 0.24;
+        const aMare = 0.30 + (fbm(px * 7 + 2, py * 7 + 6, pz * 7 + 3, 3) - 0.5) * 0.10;
+        let a = aHigh + (aMare - aHigh) * mare + bright;
+        a = Math.min(1, Math.max(0, a));
+
+        const i4 = (row * W + col) * 4;
+        cd[i4]     = a * (1.00 - 0.04 * mare) * 255;
+        cd[i4 + 1] = a * 0.975 * 255;
+        cd[i4 + 2] = a * (0.93 + 0.07 * mare) * 255;
+        cd[i4 + 3] = 255;
+
+        const v = (0.5 + 0.5 * Math.tanh(h * 80)) * 255;
+        bd[i4] = bd[i4 + 1] = bd[i4 + 2] = v; bd[i4 + 3] = 255;
+      }
+    }
+    onProgress(row / H);
+    if (row < H) { setTimeout(chunk, 0); }
+    else {
+      cctx.putImageData(cimg, 0, 0); bctx.putImageData(bimg, 0, 0);
+      onDone(colorCv, bumpCv);
+    }
+  }
+  chunk();
+}
+
+/* tileable fine-grain noise, laid over the surface for close-up regolith */
+function makeDetailTexture() {
+  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(N, N);
+  const periods = [8, 16, 32, 64], lattices = periods.map((p, i) => {
+    const l = new Float32Array(p * p); for (let k = 0; k < l.length; k++) l[k] = Math.random(); return l;
+  });
+  function pn(l, p, x, y) {
+    const fx = x * p, fy = y * p, ix = Math.floor(fx), iy = Math.floor(fy);
+    let tx = fx - ix, ty = fy - iy; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+    const x0 = ix % p, y0 = iy % p, x1 = (ix + 1) % p, y1 = (iy + 1) % p;
+    const a = l[y0 * p + x0], b = l[y0 * p + x1], c = l[y1 * p + x0], d = l[y1 * p + x1];
+    return (a + (b - a) * tx) + ((c + (d - c) * tx) - (a + (b - a) * tx)) * ty;
+  }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let s = 0, amp = 0.5, n = 0;
+    periods.forEach((p, i) => { s += amp * pn(lattices[i], p, x / N, y / N); n += amp; amp *= 0.6; });
+    const v = (s / n) * 255, i4 = (y * N + x) * 4;
+    img.data[i4] = img.data[i4 + 1] = img.data[i4 + 2] = v; img.data[i4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+/* ============================================================
+   Astronaut
+   ============================================================ */
+function buildAstronaut() {
+  const holder = new THREE.Group();
+  const figure = new THREE.Group();
+  holder.add(figure);
+
+  const suit = new THREE.MeshStandardMaterial({ color: 0xf1f0ea, roughness: 0.75 });
+  const trim = new THREE.MeshStandardMaterial({ color: 0x8c929c, roughness: 0.7 });
+  const visor = new THREE.MeshPhongMaterial({ color: 0xc99a2e, specular: 0xffe9a0, shininess: 140 });
+
+  function add(geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); figure.add(m); return m;
+  }
+  // legs + boots
+  [-1, 1].forEach(s => {
+    add(new THREE.CylinderGeometry(0.014, 0.016, 0.055, 12), suit, s * 0.017, 0.046, 0);
+    add(new THREE.BoxGeometry(0.03, 0.016, 0.044), trim, s * 0.017, 0.010, 0.006);
+  });
+  // torso, pack, belt
+  add(new THREE.BoxGeometry(0.062, 0.07, 0.042), suit, 0, 0.108, 0);
+  add(new THREE.BoxGeometry(0.066, 0.012, 0.046), trim, 0, 0.078, 0);
+  add(new THREE.BoxGeometry(0.052, 0.07, 0.03), trim, 0, 0.112, -0.034);
+  // arms (one waving)
+  add(new THREE.CylinderGeometry(0.0125, 0.0125, 0.05, 10), suit, 0.044, 0.104, 0, 0, 0, -0.18);
+  const wave = add(new THREE.CylinderGeometry(0.0125, 0.0125, 0.05, 10), suit, -0.052, 0.14, 0, 0, 0, 2.5);
+  // helmet + visor
+  add(new THREE.SphereGeometry(0.031, 24, 18), suit, 0, 0.168, 0);
+  const v = add(new THREE.SphereGeometry(0.023, 20, 14), visor, 0, 0.169, 0.016); v.scale.set(1, 0.9, 0.8);
+
+  figure.rotation.y = 0.7;
+  holder.position.y = -0.004;
+
+  // a little pennant beside him — a clue when you're close
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0xcfd2d8, roughness: 0.5 });
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.2, 8), poleMat);
+  pole.position.set(0.13, 0.1, 0.02); holder.add(pole);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.055),
+    new THREE.MeshStandardMaterial({ color: 0xf0a6b8, roughness: 0.9, side: THREE.DoubleSide }));
+  flag.position.set(0.175, 0.17, 0.02); holder.add(flag);
+
+  // generous invisible click target
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  hit.position.set(0, 0.1, 0); holder.add(hit);
+
+  // a soft warm glow around him so the eye catches him as he turns into view
+  const gc = document.createElement('canvas'); gc.width = gc.height = 64;
+  const gx = gc.getContext('2d'), gg = gx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gg.addColorStop(0, 'rgba(255,240,205,0.95)'); gg.addColorStop(0.22, 'rgba(255,230,175,0.5)'); gg.addColorStop(0.55, 'rgba(255,216,150,0.16)'); gg.addColorStop(1, 'rgba(255,210,140,0)');
+  gx.fillStyle = gg; gx.fillRect(0, 0, 64, 64);
+  const glint = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(gc), blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, depthTest: false
+  }));
+  glint.scale.set(0.5, 0.5, 1); glint.position.set(0, 0.12, 0.03); glint.renderOrder = 10; holder.add(glint);
+
+  return { holder, hit, glint };
+}
+
+/* ============================================================
+   Build the moon once its surface is ready
+   ============================================================ */
+let moon, hitbox, astroHolder, glint;
+const _aDir = new THREE.Vector3(), _cDir = new THREE.Vector3();
+let detailTex;
+
+function buildMoon(map, bump, bumpScale) {
+  map.encoding = THREE.sRGBEncoding;
+  map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  bump.anisotropy = map.anisotropy;
+  detailTex = makeDetailTexture();
+
+  const mat = new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale, roughness: 1, metalness: 0 });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.detailMap = { value: detailTex };
+    sh.fragmentShader = 'uniform sampler2D detailMap;\n' + sh.fragmentShader.replace(
+      '#include <map_fragment>',
+      '#include <map_fragment>\n float dn = texture2D(detailMap, vUv * vec2(60.0, 30.0)).r;\n diffuseColor.rgb *= 0.78 + 0.44 * dn;'
+    );
+  };
+  moon = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 96), mat);
+  moonGroup.add(moon);
+
+  // place the astronaut
+  const lat = THREE.MathUtils.degToRad(CONFIG.astronaut.lat), lon = THREE.MathUtils.degToRad(CONFIG.astronaut.lon);
+  const dir = new THREE.Vector3(Math.sin(lon) * Math.cos(lat), Math.sin(lat), Math.cos(lon) * Math.cos(lat)).normalize();
+  const a = buildAstronaut();
+  a.holder.position.copy(dir).multiplyScalar(R);
+  a.holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  moonGroup.add(a.holder);
+  hitbox = a.hit; astroHolder = a.holder; glint = a.glint;
+
+  start();
+}
+
+/* ============================================================
+   Interaction + state
+   ============================================================ */
+let state = 'intro';           // intro → flying → explore → focusing → gathering → revealed → leaving
+let introDist = 18;
+let zoomTarget = R * 2.6;       // the distance we are easing toward
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enabled = false;
+controls.enablePan = false;
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enableZoom = false;       // zoom is handled below, softer and smoothed
+controls.minDistance = R + 2.2;   // can't dive in too close by accident
+
+function fitDistance() {
+  const halfV = THREE.MathUtils.degToRad(camera.fov / 2);
+  const halfH = Math.atan(Math.tan(halfV) * camera.aspect);
+  return R / Math.sin(Math.min(halfV, halfH) * 0.78);
+}
+function zoomLimits() {
+  if (touchScreen) {   // phones/tablets: only a slight zoom, the full moon stays comfortably visible
+    return { start: introDist * CONFIG.touchStart, min: introDist * CONFIG.touchMin, max: introDist * CONFIG.touchMax };
+  }
+  return { start: R * 2.6, min: R + 2.2, max: Math.max(introDist, 16) };   // desktop as before
+}
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  introDist = fitDistance();
+  const zl = zoomLimits();
+  controls.minDistance = zl.min; controls.maxDistance = zl.max;
+  zoomTarget = Math.min(controls.maxDistance, Math.max(controls.minDistance, zoomTarget));
+  if (state === 'intro') { camera.position.set(0, 0, introDist); camera.lookAt(0, 0, 0); }
+}
+window.addEventListener('resize', resize);
+resize();
+
+function setCaption(text) {
+  captionEl.classList.add('hide');
+  setTimeout(() => {
+    if (['focusing', 'gathering', 'revealed', 'leaving'].includes(state)) return;   // never over the reveal
+    captionEl.textContent = text; captionEl.classList.remove('hide');
+  }, text ? 450 : 0);
+}
+
+function flyTo(dist, ms, done) {
+  const from = camera.position.length(), t0 = performance.now(), dur = reduceMotion ? 0 : ms;
+  (function step(now) {
+    const t = dur ? Math.min(1, (now - t0) / dur) : 1;
+    const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    camera.position.set(0, 0, from + (dist - from) * e);
+    camera.lookAt(0, 0, 0);
+    if (t < 1) requestAnimationFrame(step); else done();
+  })(t0);
+}
+
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(ev) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  return ray.intersectObjects([moon, hitbox], false)[0];
+}
+
+function enterExplore() {
+  state = 'flying';
+  setCaption('');
+  flyTo(zoomLimits().start, touchScreen ? 2200 : 3200, () => {
+    controls.target.set(0, 0, 0);
+    controls.enabled = true; controls.update();
+    zoomTarget = camera.position.length(); exploreSince = performance.now();
+    state = 'explore';
+    setCaption(CONFIG.exploreCaption);
+  });
+}
+
+/* ============================================================
+   Astronaut found → the camera turns him toward us and the
+   password appears right on the moon's surface
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const uiEl = $('moonUI'), veilEl = $('veil'), pwEl = $('pw'), goEl = $('go'), leaveEl = $('leave');
+const magic = $('magic'), mctx = magic.getContext('2d');
+const PIN = String(CONFIG.password);
+
+$('foundTitle').textContent = CONFIG.foundTitle;
+$('prompt').textContent = CONFIG.revealText;
+for (let i = 0; i < PIN.length; i++) {
+  const d = document.createElement('span'); d.textContent = PIN[i]; d.style.setProperty('--i', i); pwEl.appendChild(d);
+}
+goEl.firstChild.textContent = CONFIG.nextLabel + ' ';
+goEl.href = CONFIG.nextPage;
+
+goEl.addEventListener('click', e => {
+  e.preventDefault();
+  if (state !== 'revealed') return;
+  state = 'leaving';
+  document.body.classList.add('leaving'); leaveEl.classList.add('show');
+  setTimeout(() => { location.href = CONFIG.nextPage; }, reduceMotion ? 0 : 750);
+});
+
+/* ---------- the star-gathering effect (drawn on its own transparent canvas) ---------- */
+let mdpr = 1;
+function sizeMagic() {
+  mdpr = Math.min(window.devicePixelRatio || 1, 2);
+  magic.width = Math.round(window.innerWidth * mdpr); magic.height = Math.round(window.innerHeight * mdpr);
+}
+window.addEventListener('resize', sizeMagic); sizeMagic();
+
+const TAU = Math.PI * 2, easeIO = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, easeOut = t => 1 - Math.pow(1 - t, 3);
+function astroScreen() {                       // where the astronaut is on the screen right now
+  camera.updateMatrixWorld();
+  const p = astroHolder.getWorldPosition(new THREE.Vector3());
+  p.addScaledVector(p.clone().normalize(), 0.13).project(camera);
+  return { x: (p.x * 0.5 + 0.5) * window.innerWidth, y: (-p.y * 0.5 + 0.5) * window.innerHeight };
+}
+function pwCenter() {                          // where the password will appear
+  const r = pwEl.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+function glowDot(x, y, r, rgb, a) {
+  const g = mctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); g.addColorStop(0.4, 'rgba(' + rgb + ',' + (a * 0.35) + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+  mctx.fillStyle = g; mctx.beginPath(); mctx.arc(x, y, r, 0, TAU); mctx.fill();
+}
+
+function showReveal() {                        // the password fades in, then "Next Page"
+  state = 'revealed';
+  uiEl.classList.add('show', 'pw-on');
+  setTimeout(() => uiEl.classList.add('done'), reduceMotion ? 300 : 2200);
+}
+
+function runMagic() {
+  const W = () => window.innerWidth, H = () => window.innerHeight;
+  const u = Math.min(W(), H()), N = W() < 600 ? 22 : 30, a0 = astroScreen();
+  const stars = [], sparks = [];
+  for (let i = 0; i < N; i++) {
+    stars.push({
+      ang: Math.random() * TAU, rad: u * (0.1 + Math.random() * 0.26), spin: (Math.random() < 0.5 ? -1 : 1) * (0.15 + Math.random() * 0.25),
+      born: 200 + (i / N) * 1900 + Math.random() * 200,           // they appear one by one
+      leave: 2800 + i * 35, travel: 1100 + Math.random() * 400,   // then set off for the spot
+      size: 1.6 + Math.random() * 2.2, tw: Math.random() * TAU, rgb: Math.random() < 0.65 ? '255,236,190' : '190,215,255',
+      bend: (Math.random() < 0.5 ? -1 : 1) * (0.15 + Math.random() * 0.25), mode: 0, sx: 0, sy: 0, x: a0.x, y: a0.y, trail: []
+    });
+  }
+  let arrived = 0, flashAt = 0;
+  const t0 = performance.now();
+
+  function burst(x, y, n, speed) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, v = speed * (0.3 + Math.random());
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.7 + Math.random() * 0.9, r: 1 + Math.random() * 1.8 });
+    }
+  }
+  function flash(T) {
+    flashAt = performance.now();
+    burst(T.x, T.y, 40, u * 0.5);
+    showReveal();
+  }
+
+  let lastT = t0;
+  (function frame(now) {
+    const t = now - t0, dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    const A = astroScreen(), T = pwCenter();
+    mctx.setTransform(mdpr, 0, 0, mdpr, 0, 0);
+    mctx.clearRect(0, 0, W(), H());
+    mctx.globalCompositeOperation = 'lighter';
+
+    stars.forEach((st, i) => {
+      if (st.mode === 2 || t < st.born) return;
+      const fadeIn = Math.min(1, (t - st.born) / 700), tw = 0.65 + 0.35 * Math.sin(t / 260 + st.tw);
+      if (st.mode === 0) {
+        if (t >= st.leave) { st.mode = 1; st.sx = st.x; st.sy = st.y; }
+        else {
+          const a = st.ang + st.spin * (t / 1000);
+          st.x = A.x + Math.cos(a) * st.rad; st.y = A.y + Math.sin(a) * st.rad * 0.8;
+        }
+      }
+      if (st.mode === 1) {
+        const p = Math.min(1, (t - st.leave) / st.travel), e = easeIO(p);
+        const mx = (st.sx + T.x) / 2, my = (st.sy + T.y) / 2, dx = T.x - st.sx, dy = T.y - st.sy;
+        const cx = mx - dy * st.bend, cy = my + dx * st.bend, q = 1 - e;
+        st.x = q * q * st.sx + 2 * q * e * cx + e * e * T.x; st.y = q * q * st.sy + 2 * q * e * cy + e * e * T.y;
+        st.trail.push([st.x, st.y]); if (st.trail.length > 12) st.trail.shift();
+        for (let k = 0; k < st.trail.length; k++) {
+          const f = k / st.trail.length; glowDot(st.trail[k][0], st.trail[k][1], st.size * 3 * f + 1, st.rgb, 0.28 * f);
+        }
+        if (p >= 1) { st.mode = 2; arrived++; burst(T.x, T.y, 3, u * 0.12); return; }
+      }
+      st.x = Math.min(W() - 6, Math.max(6, st.x)); st.y = Math.min(H() - 6, Math.max(6, st.y));
+      glowDot(st.x, st.y, st.size * 6, st.rgb, 0.5 * fadeIn * tw);
+      mctx.fillStyle = 'rgba(255,255,255,' + (0.9 * fadeIn * tw) + ')';
+      mctx.beginPath(); mctx.arc(st.x, st.y, st.size * 0.7, 0, TAU); mctx.fill();
+      if (st.size > 2.6) {                                   // little four-point glint on the bigger ones
+        const L = st.size * 4 * tw * fadeIn; mctx.strokeStyle = 'rgba(255,248,225,' + (0.6 * fadeIn) + ')'; mctx.lineWidth = 0.8;
+        mctx.beginPath(); mctx.moveTo(st.x - L, st.y); mctx.lineTo(st.x + L, st.y); mctx.moveTo(st.x, st.y - L); mctx.lineTo(st.x, st.y + L); mctx.stroke();
+      }
+    });
+
+    if (!flashAt && (arrived >= N || t > 12000)) flash(T);
+
+    if (flashAt) {                                           // the magical moment: a bloom of light and a ring
+      const f = Math.max(0, now - flashAt);   // (rAF time can be a hair behind performance.now)
+      if (f < 1500) {
+        const r = u * 0.55 * easeOut(Math.min(1, f / 900)), al = Math.pow(1 - f / 1500, 1.5);
+        const g = mctx.createRadialGradient(T.x, T.y, 0, T.x, T.y, Math.max(1, r));
+        g.addColorStop(0, 'rgba(255,250,235,' + 0.85 * al + ')'); g.addColorStop(0.3, 'rgba(255,220,150,' + 0.45 * al + ')'); g.addColorStop(1, 'rgba(255,190,100,0)');
+        mctx.fillStyle = g; mctx.beginPath(); mctx.arc(T.x, T.y, Math.max(1, r), 0, TAU); mctx.fill();
+        if (f < 1200) {
+          mctx.strokeStyle = 'rgba(255,236,190,' + 0.6 * (1 - f / 1200) + ')'; mctx.lineWidth = 2;
+          mctx.beginPath(); mctx.arc(T.x, T.y, u * 0.42 * easeOut(f / 1200), 0, TAU); mctx.stroke();
+        }
+      }
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const sp = sparks[i]; sp.life += dt; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vx *= 0.97; sp.vy *= 0.97;
+      if (sp.life >= sp.max) { sparks.splice(i, 1); continue; }
+      const f = 1 - sp.life / sp.max; glowDot(sp.x, sp.y, sp.r * 5, '255,230,170', 0.7 * f);
+    }
+    mctx.globalCompositeOperation = 'source-over';
+
+    if (flashAt && now - flashAt > 1600 && !sparks.length) { mctx.clearRect(0, 0, W(), H()); return; }   // all done
+    requestAnimationFrame(frame);
+  })(t0);
+}
+
+/* Where should the camera look so the astronaut sits in the upper part of the screen,
+   leaving the lower part of the moon free for the password? */
+function focusView(aDir, dist) {
+  const up = new THREE.Vector3(0, 1, 0);
+  let n = up.clone().sub(aDir.clone().multiplyScalar(up.dot(aDir)));
+  if (n.lengthSq() < 1e-4) n.set(0, 0, 1);
+  n.normalize();
+  const ty = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), want = 0.5, r = R + 0.1;
+  let lo = 0, hi = 0.9;                                  // bisect the angle (radians)
+  for (let i = 0; i < 30; i++) {
+    const m = (lo + hi) / 2, y = (r * Math.sin(m)) / ((dist - r * Math.cos(m)) * ty);
+    if (y < want) lo = m; else hi = m;
+  }
+  const th = (lo + hi) / 2;
+  return aDir.clone().multiplyScalar(Math.cos(th)).addScaledVector(n, -Math.sin(th)).normalize();
+}
+
+function foundHim() {
+  state = 'focusing';
+  controls.enabled = false;
+  captionEl.classList.add('hide');
+  const aDir = astroHolder.getWorldPosition(new THREE.Vector3()).normalize();
+  const dist = Math.min(controls.maxDistance, Math.max(R * 2.0, Math.min(camera.position.length(), R * 2.4)));
+  const d0 = camera.position.clone().normalize(), d1 = focusView(aDir, dist);
+  const full = new THREE.Quaternion().setFromUnitVectors(d0, d1), q = new THREE.Quaternion(), from = camera.position.length();
+  const t0 = performance.now(), dur = reduceMotion ? 0 : 1800;
+  (function step(now) {
+    const t = dur ? Math.min(1, (now - t0) / dur) : 1, e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    q.identity().slerp(full, e);
+    camera.position.copy(d0).applyQuaternion(q).multiplyScalar(from + (dist - from) * e);
+    camera.lookAt(0, 0, 0);
+    if (t < 1) { requestAnimationFrame(step); return; }
+    // he is in view: stars appear around him, then gather and reveal the password
+    state = 'gathering';
+    veilEl.classList.add('show');
+    if (reduceMotion) showReveal(); else runMagic();
+  })(t0);
+}
+
+let exploreSince = 0;
+
+/* ---------- gentle zoom: wheel + pinch only set a target, the loop eases toward it ---------- */
+function nudgeZoom(factor) {
+  factor = Math.min(1.015, Math.max(0.985, factor));      // never more than ~1.5% per event
+  zoomTarget = Math.min(controls.maxDistance, Math.max(controls.minDistance, zoomTarget * factor));
+}
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (state !== 'explore') return;
+  let d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
+  d = Math.max(-80, Math.min(80, d));                 // one notch can never jump far
+  nudgeZoom(Math.exp(d * CONFIG.wheelZoom));
+}, { passive: false });
+
+let pinchPrev = 0;
+const touchGap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length >= 2) { controls.enableRotate = false; pinchPrev = touchGap(e.touches); }
+}, { passive: true });
+canvas.addEventListener('touchmove', e => {
+  if (e.touches.length !== 2 || state !== 'explore') return;
+  const g = touchGap(e.touches);
+  if (pinchPrev > 0 && g > 0) nudgeZoom(Math.pow(pinchPrev / g, CONFIG.pinchZoom));
+  pinchPrev = g;
+}, { passive: true });
+function endTouch(e) {
+  if (e.touches.length < 2) pinchPrev = 0;
+  if (e.touches.length === 0) controls.enableRotate = true;
+}
+canvas.addEventListener('touchend', endTouch, { passive: true });
+canvas.addEventListener('touchcancel', endTouch, { passive: true });
+
+let down = null, pointers = 0;
+canvas.addEventListener('pointerdown', e => {
+  pointers++;
+  down = pointers > 1 ? null : { x: e.clientX, y: e.clientY, t: performance.now() };   // a pinch is never a tap
+});
+canvas.addEventListener('pointercancel', () => { pointers = Math.max(0, pointers - 1); down = null; });
+canvas.addEventListener('pointerup', e => {
+  pointers = Math.max(0, pointers - 1);
+  if (!down || !moon) return;
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), quick = performance.now() - down.t < 600;
+  down = null;
+  if (moved > 8 || !quick) return;
+  const hit = pick(e);
+  if (!hit) return;
+  if (state === 'intro') enterExplore();
+  else if (state === 'explore' && hit.object === hitbox) foundHim();
+});
+canvas.addEventListener('pointermove', e => {
+  if (!moon || e.buttons) return;
+  const hit = pick(e);
+  canvas.style.cursor = hit && (state === 'intro' || (state === 'explore' && hit.object === hitbox)) ? 'pointer' : (state === 'explore' ? 'grab' : 'default');
+});
+
+/* ---------- main loop ---------- */
+let lastFrame = performance.now();
+function animate() {
+  requestAnimationFrame(animate);
+  const nowT = performance.now(), frameDt = Math.min(0.05, (nowT - lastFrame) / 1000); lastFrame = nowT;
+  if (state === 'intro' && !reduceMotion) moonGroup.rotation.y += 0.0012;
+  if (state === 'explore') {
+    // ease toward the zoom target (frame-rate independent)
+    const cur = camera.position.length(), k = 1 - Math.exp(-CONFIG.zoomSmoothing * frameDt);
+    camera.position.setLength(cur + (zoomTarget - cur) * k);
+  }
+  if (controls.enabled) {
+    // turn more gently the closer you are to the surface
+    controls.rotateSpeed = Math.min(1, Math.max(0.12, (camera.position.length() - R) / (R * 1.4)));
+    controls.update();
+  }
+  if (glint) {
+    // Soft warm glow. Its on-screen size stays the same however far the camera is, so he is easy to spot on phones too.
+    const live = state === 'explore' || state === 'focusing' || state === 'gathering' || state === 'revealed';
+    const d = camera.position.length();
+    astroHolder.getWorldPosition(_aDir).normalize(); _cDir.copy(camera.position).normalize();
+    const facing = Math.min(1, Math.max(0, (_aDir.dot(_cDir) - R / d) / 0.12));   // fades out as he goes behind the moon's edge
+    const px = (2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / window.innerHeight;   // world units per screen pixel at his distance
+    const gs = Math.max(0.5, d * CONFIG.glowSize, 44 * px);                                          // never smaller than ~44px across
+    glint.scale.set(gs, gs, 1);
+    const wait = state === 'explore' ? Math.min(1, Math.max(0, (nowT - exploreSince - 15000) / 20000)) : 0;
+    const base = (0.62 + 0.15 * wait) * CONFIG.glowStrength * (reduceMotion ? 1 : 0.86 + 0.14 * Math.sin(nowT / 700)) * facing;
+    glint.material.opacity += ((live ? base : 0) - glint.material.opacity) * 0.1;
+    // keep the tap area comfortable on small screens
+    hitbox.scale.setScalar(Math.max(1, (26 * px) / 0.22));                                           // at least ~26px radius to tap
+  }
+  const haloTarget = state === 'intro' ? 0.55 : 0.18;
+  halo.material.opacity += (haloTarget - halo.material.opacity) * 0.05;
+  renderer.render(scene, camera);
+}
+
+function start() {
+  loadingEl.classList.add('done');
+  setTimeout(() => loadingEl.remove(), 900);
+  captionEl.textContent = CONFIG.introCaption;
+  captionEl.classList.remove('hide');
+  animate();
+}
+
+/* ---------- boot: real texture if given, otherwise generate ---------- */
+function makeProcedural() {
+  generateMoon(CONFIG.textureWidth,
+    p => { loadText.textContent = 'Making the moon… ' + Math.round(p * 100) + '%'; },
+    (colorCv, bumpCv) => {
+      // bump heights were encoded so that 1 unit of bumpScale ≈ the moon's radius ÷ 40
+      buildMoon(new THREE.CanvasTexture(colorCv), new THREE.CanvasTexture(bumpCv), 0.2);
+    });
+}
+if (CONFIG.moonTexture) {
+  new THREE.TextureLoader().load(CONFIG.moonTexture,
+    tex => buildMoon(tex, tex, 0.12),
+    undefined,
+    () => makeProcedural());
+} else {
+  setTimeout(makeProcedural, 60);
+}
+</script>
+</body>
+</html>
