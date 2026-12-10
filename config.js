@@ -45,7 +45,7 @@ window.CAPSULE = {
   // It must end in /exec (not /dev).
   // This is only a web address. The secret bot token is NEVER put in this file.
   // Leave "" and the wish box will tell visitors wishes can't be sent yet.
-  wishEndpoint: "PASTE_YOUR_WEB_APP_URL_HERE",
+  wishEndpoint: "https://script.google.com/macros/s/AKfycbwWNfnFSqplOoV50ydY24nJ1dUHAVUzmezrwMURCelvHCTYKpzliG-skK924VGbMK_L7Q/exec",
 
   // Photos shown in a gallery under the letter.
   // Put the photo files in the SAME FOLDER as index.html / main.html / config.js,
