@@ -10,7 +10,7 @@ window.CAPSULE = {
 
   // The PIN she needs to open the site. Digits only, any length.
   // Only YOU should know this — tell her separately (in person, a text, etc).
-  pin: "0906",
+  pin: "2106",
 
   // Text on the lock page. Change these if you want, or leave as is.
   pinTitle: "This one needs a PIN",
@@ -22,12 +22,46 @@ window.CAPSULE = {
   // The letter. One string per paragraph. Edit freely.
   // Wrap any phrase in **double stars** and it gets highlighted on the page.
   letter: [
-    "Happy birthday. I tried a lot of ways to say what I wanted to say, and in the end the **night sky was the closest I could get to it**.",
-    "Most people pass through your life like street lights. Bright for a moment, easy to forget once you turn the corner. **You are not like that.** You are more like the stars: there before I noticed you, steady when everything else goes dark, and **the one thing I can always find when I look up**.",
-    "You make ordinary days feel like they matter. You laugh in a way that lightens a whole room, you listen even when it's inconvenient, and you care about people without keeping score. I don't think you know how much of yourself you give away, so let me say it plainly: **it is noticed, and it means more than you think**.",
-    "I hope this year is kind to you. I hope the good things arrive right on time, the hard things pass quickly, and the people who love you say it out loud more often than they do now. And on the days you forget how far you've come, remember that **the sky never asks you to be more than you already are**.",
-    "**Thank you for being my friend.** Rare things are hard to come by, and you are one of them, the kind of bright thing people wait years to see. **I'm lucky I was looking up when you came along.**",
-    "Happy birthday, {name}. Go on, make a wish.",
+    "Happiest birthday dii my most valuable நண்பியே kanmani 🧿❤️🌹
+
+Ennada di podu koopdura nu pakreya? Innime athula apditha 😅😂 Ithukku aproo unna di nu koopduthukuren 🙈💗
+
+Enna da iva ipdila panni irukkunu yosippa, adhu enna solrathu eppadinu la therila bt onnaku enta irundhu vara wish aanathu special-ah kudukkanum 🥹❤️ Suppose naane illanalum idhu appadiye irukkum 🫂 Atha ipdi kudukkanumnu thonuchu, athunaalatha idhu ❤️‍🩹
+
+Masha Allah nee eppovume happy-ah iru dii 🤲🏻💙 Nee yarukkagavum ethukkagavum aalatha 🥺 Ithukku apro vara ovvoru naalum nee happyah iru💯 Apdi irukka mudiyathutha but try pannu 🫂 Nee ethukkagavum sogama irundhuraatha ❤️ Onnaku ithukku apro nee aasapadura ellathaiyum andha Allah mattum illa ella kadavulume kuduppaanga 🤲🏻✨
+
+Nee unna nalla paathukko 🫶🏻 Nalla saapdu 🍫 nalla thoongu 😴 Nee unna first self care pannikko ❤️ Nee ennoda birthday ku sonnala, nee aasapadura ella kadavul tharanunu 🥹 Enna suthi irukkuravanga happyah irundha pothum, athula onnayum na happya paakkanum 🫂 Pls do it for me 🥺 Nee eppavum happya iru di, adhuve pothum ❤️‍🩹
+
+Eppaiyo onna padichu ore class la irundhu ippo Stanger to ennoda one and only ponnu friend na nee dha 🥹💗 Enta call la msg la pesura oru ponnu friendum nee dha 🫂 Naa nenachii irukken ennaku oru girlfriend(lover) irundhu ava ta call la msg la pesanum nu  oru imagination 😅 But adhu nadakkattiyum paravala nee enta call la msg la pesu okayy 😂❤️ But oru condition, enna apro nu mattum solla vaikatha ethana vaati apro solrathu 😭 Pls nee ethathu pesu, thittu, kovama pesu but pesu 😌 Okay va? 💙
+
+Onnoda life la yaaru venaa permanent illama poirukkalam, but atha na change panren 🫂 Unakaaga na eppovume iruppen promise... ♾️❤️‍🩹
+
+Ennaku therila na onnaku apdi enna pannenu 🥺 Nee onnoda life la vandha friendshipu, love, kudumbam ellathaiyum vida enna ye enna mela vachirukka nu therila 🫀 Athukku deserve aana person naana nu therila but irundhaalum na atha kaapathuren athu deserve aana person aaga try panre okayy 👍🏻💙 Ennaku idhu mattum apro sollu, apdi na onnaku enna pannittenu... 🥹❤️
+
+But idhu mattum nyabagam vachiko, namba ellarum humans Ennatha ipdi promise pannalum sila kaaranangalaala onna na hurt panratho illa nee enna hurt panratho venumnu irukkathu 🥺 Adhu onnakkum theriyum, ennakkum theriyum ❤️ And sila situation-la namba pesikama pogakooda vaaippu irukku 🥲 But naano illa neeyo vachirukka love, care, friendship ethume koraiyumnu artham illa 💯 Incase of the situation la apdi irundhiruppo 🫂 And idhu vandhu human mind neraiya irukku, misunderstanding, ego etc.. 😌 But but idhu ellame irundhaalum na onnakkaga iruppen ❤️‍🩹
+
+Ithu ella nadakkum nu sollala. Suppose nadandha, onnu purinjikko un mela irukaa love, care, friendship ethume koraiyaathu...... 🫂♾️💙
+
+Namaku therinja maadhiri oru vaati Happy Birthday di Reena ❤️ from Rocky Bhai 💙⚡
+
+யாரோ நீ யாரோ நான்!
+ஏனோ சந்தித்தோம் ஏனோ சம்மதித்தோம்!
+நட்போ காதலோ நம்மை சேர்த்தது!
+தப்போ சரியோ நம்மை ஈர்த்தது!
+என்ன உறவோ இருந்து விட்டு போகட்டும்! கடைசி வரைக்கும் இருப்போம்!
+உனக்காக நானும்!
+எனக்காக நீயும்!
+Happy b'day di 💖🫂♾️
+
+Ithula ethum thappa solli irundha sorry 🥺❤️‍🩹
+
+Ithu konjam cringe dha but irukkattum nee ennaku oru daughter maadhiri 😅❤️
+
+One last time happy birthday to my daughter ❤️ Love u miss u 🫂💗
+
+Kela oru box irukku, athula onnaku venumnu nenachirukkuradha type panni Make a Wish button click pannu ⭐ Oru shooting star 🌠 varu  Doraemon la vara maadhiri shooting star ta wish panna nadakkura maadhiri..... 🥹✨
+
+Marakkama type panni ru...... 🧿💙",
   ],
 
   // Written just above your name at the end of the letter
