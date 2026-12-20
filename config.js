@@ -22,7 +22,7 @@ window.CAPSULE = {
   // The letter. One string per paragraph. Edit freely.
   // Wrap any phrase in **double stars** and it gets highlighted on the page.
   letter: [
-    "Happiest birthday dii my most valuable நண்பியே kanmani 🧿❤️🌹
+    'Happiest birthday dii my most valuable நண்பியே kanmani 🧿❤️🌹
 
 Ennada di podu koopdura nu pakreya? Innime athula apditha 😅😂 Ithukku aproo unna di nu koopduthukuren 🙈💗
 
@@ -61,7 +61,7 @@ One last time happy birthday to my daughter ❤️ Love u miss u 🫂💗
 
 Kela oru box irukku, athula onnaku venumnu nenachirukkuradha type panni Make a Wish button click pannu ⭐ Oru shooting star 🌠 varu  Doraemon la vara maadhiri shooting star ta wish panna nadakkura maadhiri..... 🥹✨
 
-Marakkama type panni ru...... 🧿💙",
+Marakkama type panni ru...... 🧿💙',
   ],
 
   // Written just above your name at the end of the letter
