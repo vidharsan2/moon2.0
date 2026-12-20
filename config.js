@@ -55,7 +55,7 @@ Happy b'day di 🫂♾️`,
   wishLine: "Every good night sky has a shooting star.",
 
   // Greyed-out hint inside the wish box
-  wishPlaceholder: "Type your birthday wish here…",
+  wishPlaceholder: "Nee enna nenaikiriyo atha type pannu…",
 
   // Where wishes are sent: your Google Apps Script Web App URL.
   // Paste it between the quotes. It looks like:
