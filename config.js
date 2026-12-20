@@ -10,7 +10,7 @@ window.CAPSULE = {
 
   // The PIN she needs to open the site. Digits only, any length.
   // Only YOU should know this — tell her separately (in person, a text, etc).
-  pin: "2106",
+  pin: "0609",
 
   // Text on the lock page. Change these if you want, or leave as is.
   pinTitle: "This one needs a PIN",
