@@ -34,7 +34,7 @@ window.CAPSULE = {
     `Ithu ella nadakkum nu sollala. Suppose nadandha, onnu purinjikko un mela irukaa love, care, friendship ethume koraiyaathu...... 🫂♾️`,
     `Namaku therinja maadhiri oru vaati Happy Birthday di Reena ❤️ from Rocky Bhai ⚡`,
     `யாரோ நீ யாரோ நான்
-ஏனோ சந்தித்தோம் ஏனோ சம்மதித்தோம்
+ஏனோ சந்தித்தோம் ஏனோ சம்மதித்தோம் 
 நட்போ காதலோ நம்மை சேர்த்தது
 தப்போ சரியோ நம்மை ஈர்த்தது
 என்ன உறவோ இருந்து விட்டு போகட்டும் கடைசி வரைக்கும் இருப்போம்
