@@ -33,13 +33,13 @@ window.CAPSULE = {
     `But idhu mattum nyabagam vachiko, namba ellarum humans Ennatha ipdi promise pannalum sila kaaranangalaala onna na hurt panratho illa nee enna hurt panratho venumnu irukkathu 🥺 Adhu onnakkum theriyum, ennakkum theriyum ❤️ And sila situation-la namba pesikama pogakooda vaaippu irukku 🥲 But naano illa neeyo vachirukka love, care, friendship ethume koraiyumnu artham illa  Incase of the situation la apdi irundhiruppo 🫂 And idhu vandhu human mind neraiya irukku, misunderstanding, ego etc..  But but idhu ellame irundhaalum na onnakkaga iruppen ❤️‍🩹`,
     `Ithu ella nadakkum nu sollala. Suppose nadandha, onnu purinjikko un mela irukaa love, care, friendship ethume koraiyaathu...... 🫂♾️`,
     `Namaku therinja maadhiri oru vaati Happy Birthday di Reena ❤️ from Rocky Bhai ⚡`,
-    `யாரோ நீ யாரோ நான்!
-ஏனோ சந்தித்தோம் ஏனோ சம்மதித்தோம்!
-நட்போ காதலோ நம்மை சேர்த்தது!
-தப்போ சரியோ நம்மை ஈர்த்தது!
-என்ன உறவோ இருந்து விட்டு போகட்டும்! கடைசி வரைக்கும் இருப்போம்!
-உனக்காக நானும்!
-எனக்காக நீயும்!
+    `யாரோ நீ யாரோ நான்
+ஏனோ சந்தித்தோம் ஏனோ சம்மதித்தோம்
+நட்போ காதலோ நம்மை சேர்த்தது
+தப்போ சரியோ நம்மை ஈர்த்தது
+என்ன உறவோ இருந்து விட்டு போகட்டும் கடைசி வரைக்கும் இருப்போம்
+உனக்காக நானும்
+எனக்காக நீயும்
 Happy b'day di 🫂♾️`,
     `Ithula ethum thappa solli irundha sorry 🥺❤️‍🩹`,
     `Ithu konjam cringe dha but irukkattum nee ennaku oru daughter maadhiri ❤️`,
